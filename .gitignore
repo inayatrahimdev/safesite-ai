@@ -1,0 +1,11 @@
+datasets/
+*.zip
+runs/
+*.pt
+__pycache__/
+*.pyc
+ai312/
+.DS_Store
+Thumbs.db
+node_modules/
+.env

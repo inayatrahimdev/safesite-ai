@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SafeSite AI — PPE Compliance Screening</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="topbar" role="banner">
+  <div class="topbar__brand">
+    <span class="brand-mark" aria-hidden="true">■</span>
+    <span class="brand-name">SafeSite<span class="brand-name__accent">AI</span></span>
+    <span class="brand-sub">PPE Compliance Screening</span>
+  </div>
+  <div class="topbar__status" role="status" aria-live="polite">
+    <span class="status" id="status-engine" data-state="idle"><span class="status__dot"></span><span class="status__label">Engine idle</span></span>
+    <span class="topbar__sep" aria-hidden="true"></span>
+    <span class="mono topbar__build">v1.0.0 · WASM · local-only</span>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" aria-label="Configuration">
+    <section class="panel"><h2 class="panel__title">Deployment context</h2><dl class="spec"><dt>Sectors</dt><dd class="mono">Construction · Warehousing · Manufacturing · Logistics</dd><dt>Users</dt><dd class="mono">HSE officers · Site supervisors</dd><dt>Deployment</dt><dd class="mono">Browser-resident · no server</dd><dt>Data</dt><dd class="mono">Processed locally — nothing uploaded</dd></dl></section>
+    <section class="panel"><h2 class="panel__title">Detection parameters</h2><div class="field"><label class="field__label" for="conf-slider">Confidence threshold <output class="field__value mono" id="conf-value">0.25</output></label><input type="range" id="conf-slider" min="0.10" max="0.90" step="0.05" value="0.25"><p class="field__help">Validated operating point 0.25. Class-specific thresholds override for violation classes.</p></div><div class="field"><label class="field__label" for="skip-select">Frame sampling <output class="field__value mono" id="skip-value">every 5th</output></label><select id="skip-select"><option value="1">every frame (max accuracy, 5× slower)</option><option value="3">every 3rd frame</option><option value="5" selected>every 5th frame (default)</option><option value="10">every 10th frame (fast survey)</option></select></div></section>
+    <section class="panel"><h2 class="panel__title">Model</h2><dl class="spec"><dt>Architecture</dt><dd class="mono">YOLO11n · ONNX</dd><dt>Dataset</dt><dd class="mono">Construction-PPE v2026</dd><dt>Classes</dt><dd class="mono">12</dd><dt>Input</dt><dd class="mono">640 × 640</dd><dt>Runtime</dt><dd class="mono">ORT Web · WASM</dd><dt>Execution</dt><dd class="mono">client-side</dd></dl></section>
+    <section class="panel"><h2 class="panel__title">Violation classes</h2><ul class="classlist"><li><span class="swatch swatch--violation"></span><code>no_helmet</code></li><li><span class="swatch swatch--violation"></span><code>no_goggle</code> <em style="color:var(--text-m);font-style:normal">(advisory)</em></li><li><span class="swatch swatch--violation"></span><code>no_gloves</code></li><li><span class="swatch swatch--violation"></span><code>no_boots</code></li><li><span class="swatch swatch--violation"></span><code>no_vest</code></li></ul><p class="field__help">Flagged only when the model predicts an explicit missing-equipment class. <code>no_goggle</code> fires at 0.40 (advisory).</p></section>
+    <section class="panel panel--notice"><h2 class="panel__title">Operational notice</h2><p class="notice">Decision support only. Every flagged incident requires human verification. A missed detection does not confirm PPE is present.</p></section>
+  </aside>
+  <main class="workspace" id="main">
+    <section class="panel upload" id="upload-panel"><h2 class="panel__title">Input</h2><div class="dropzone" id="dropzone" tabindex="0" role="button"><p class="dropzone__title">Drop a site image or prerecorded video</p><p class="dropzone__sub mono">JPG · PNG · MP4 · MOV — max 500 MB</p><div class="dropzone__actions"><button class="btn btn--primary" id="browse-btn" type="button">Select file</button></div><input type="file" id="file-input" hidden accept="image/jpeg,image/png,video/mp4,video/quicktime"></div></section>
+    <section class="metrics" id="metrics" hidden><div class="metric"><span class="metric__label">Workers detected</span><span class="metric__value mono" id="m-workers">—</span></div><div class="metric"><span class="metric__label">Violations flagged</span><span class="metric__value mono metric__value--alert" id="m-violations">—</span></div><div class="metric"><span class="metric__label">Processing time</span><span class="metric__value mono" id="m-time">—</span></div><div class="metric"><span class="metric__label">Frames scanned</span><span class="metric__value mono" id="m-frames">—</span></div></section>
+    <section class="results" id="results" hidden><div class="panel result-view"><div class="result-view__head"><h2 class="panel__title">Annotated result</h2><span class="mono result-view__meta" id="source-meta"></span></div><div class="canvas-wrap"><canvas id="canvas"></canvas><video id="video-el" hidden playsinline muted></video></div><div class="legend"><span><i class="swatch swatch--compliance"></i>Compliant PPE</span><span><i class="swatch swatch--violation"></i>Flagged violation</span><span><i class="swatch swatch--person"></i>Person</span></div><div class="progress" id="progress" hidden><div class="progress__track"><div class="progress__fill" id="progress-fill"></div></div><span class="progress__text mono" id="progress-text"></span></div></div><div class="panel incident-view"><div class="incident-view__head"><h2 class="panel__title">Incident register</h2><div class="incident-view__actions"><button class="btn btn--ghost" id="export-btn" type="button" disabled>Export CSV</button></div></div><div class="table-wrap"><table class="table" id="incident-table"><thead><tr><th scope="col">Time (s)</th><th scope="col">Violation</th><th scope="col">Conf.</th><th scope="col">Review</th></tr></thead><tbody id="incident-body"><tr class="table__empty"><td colspan="4">No incidents flagged.</td></tr></tbody></table></div></div></section>
+    <section class="panel diagnostics" id="diagnostics" hidden><h2 class="panel__title">Run diagnostics</h2><dl class="spec spec--wide"><dt>Source</dt><dd class="mono" id="d-source">—</dd><dt>Dimensions</dt><dd class="mono" id="d-dims">—</dd><dt>Threshold</dt><dd class="mono" id="d-threshold">—</dd><dt>Frame stride</dt><dd class="mono" id="d-stride">—</dd><dt>Inference total</dt><dd class="mono" id="d-infer">—</dd><dt>Mean per frame</dt><dd class="mono" id="d-perframe">—</dd><dt>Merge window</dt><dd class="mono" id="d-merge">2.0 s</dd></dl></section>
+  </main>
+</div>
+<footer class="footer"><span>SafeSite AI — internal HSE screening prototype</span><span class="footer__sep">·</span><span>Model output is advisory. Supervisor judgment governs any action.</span></footer>
+<script src="vendor/ort.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
