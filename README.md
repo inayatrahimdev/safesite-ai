@@ -163,9 +163,6 @@ Writing that list took fifteen minutes. It is the most important part of this RE
 
 ## Built By
 
-Inayat Rahim · M Kamran · Eshal Fatima
-
-Department of Robotics & Artificial Intelligence, SZABIST
+Inayat Rahim 
 
 *SafeSite AI is a research prototype, not a certified safety product. It was built to answer one question: can a supervisor review a week of footage in fifteen minutes instead of four hours? The answer, so far, is yes — with the caveat that the supervisor still has to make the call.*
-```
